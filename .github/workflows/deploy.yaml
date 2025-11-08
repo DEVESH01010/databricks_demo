@@ -1,0 +1,30 @@
+name: Deploy to Databricks
+
+on:
+  workflow_dispatch: {}     # manual trigger
+  push:
+    branches: [ "main" ]    # auto-run on push to main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    env:
+      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+      DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Databricks CLI
+        uses: databricks/setup-cli@v1
+
+      - name: Validate bundle
+        run: databricks bundle validate
+
+      - name: Deploy to Databricks
+        run: databricks bundle deploy -t staging
+
+      - name: Run job
+        run: databricks bundle run ingest_job -t staging --refresh-all
